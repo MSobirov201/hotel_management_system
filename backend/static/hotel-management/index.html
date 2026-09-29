@@ -28,31 +28,23 @@
             <form id="loginForm" novalidate autocomplete="off">
                 <div class="mb-3">
                     <label class="form-label" for="loginUsername">Username</label>
-                    <input type="text" id="loginUsername" class="form-control" value="admin" autocomplete="off">
+                    <input type="text" id="loginUsername" class="form-control" autocomplete="username">
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="loginPassword">Password</label>
-                    <input type="password" id="loginPassword" class="form-control" value="admin123" autocomplete="off">
+                    <input type="password" id="loginPassword" class="form-control" autocomplete="current-password">
                 </div>
                 <div class="mb-3 form-check">
                     <input type="checkbox" class="form-check-input" id="loginRemember">
                     <label class="form-check-label" for="loginRemember">Remember me</label>
                 </div>
                 <button type="submit" class="btn-glass btn-glass-primary w-100">Login</button>
-                <div class="text-center mt-2">
-                    <button type="button" class="reset-password-btn" id="resetPasswordBtn">
-                        <i class="fas fa-undo-alt me-1"></i> Parolni default holatga qaytarish (admin123)
-                    </button>
-                </div>
                 <div class="text-center mt-1">
                     <button type="button" class="clear-storage-btn" id="clearStorageBtn">
                         <i class="fas fa-trash-alt me-1"></i> Ma'lumotlarni tozalash
                     </button>
                 </div>
             </form>
-            <div class="mt-3 text-center text-muted" style="font-size:0.7rem;opacity:0.6;">
-                Default: admin / admin123
-            </div>
         </div>
     </div>
 
@@ -130,7 +122,8 @@
                     <button id="themeToggle" class="btn-glass btn-glass-sm" aria-label="Tema almashtirish"><i
                             class="fas fa-moon"></i></button>
                     <button id="sidebarToggle" class="btn-glass btn-glass-sm d-lg-none"
-                        aria-label="Navigatsiyani ochish"><i class="fas fa-bars"></i></button>
+                        aria-label="Navigatsiyani ochish" aria-haspopup="true" aria-expanded="false"
+                        aria-controls="sidebar"><i class="fas fa-bars"></i></button>
                 </div>
             </div>
 

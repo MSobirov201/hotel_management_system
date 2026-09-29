@@ -85,7 +85,7 @@
                     </a>
 
                     <!-- Mobil menyu tugmasi -->
-                    <button class="ds-mobile-toggle" id="mobileToggle" aria-label="Menyu">
+                    <button class="ds-mobile-toggle" id="mobileToggle" aria-label="Menyu" aria-haspopup="true" aria-expanded="false" aria-controls="mobileMenu">
                         <i class="fas fa-bars"></i>
                     </button>
                 </div>
@@ -475,11 +475,6 @@
             }
 
             // —— Til almashtirgich ——
-                        langBtns.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    setLanguage(this.dataset.lang);
-                });
-            });
             const translations = {
                 uz: {
                     heroTitle: 'Zamonaviy mehmonxonangizda',
@@ -708,17 +703,29 @@ document.addEventListener('click', function(e){
             const mobileToggle = document.getElementById('mobileToggle');
             const mobileMenu = document.getElementById('mobileMenu');
 
+            function setMobileMenuOpen(isOpen) {
+                mobileMenu.classList.toggle('open', isOpen);
+                mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                document.body.classList.toggle('ds-modal-open', isOpen);
+                const icon = mobileToggle.querySelector('i');
+                if (icon) icon.className = isOpen ? 'fas fa-times' : 'fas fa-bars';
+            }
+
             mobileToggle.addEventListener('click', function() {
-                mobileMenu.classList.toggle('open');
-                const icon = this.querySelector('i');
-                icon.className = mobileMenu.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+                setMobileMenuOpen(!mobileMenu.classList.contains('open'));
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+                    setMobileMenuOpen(false);
+                    mobileToggle.focus();
+                }
             });
 
             // Menudagi linklar bosilganda yopish
             document.querySelectorAll('.ds-mobile-link').forEach(link => {
                 link.addEventListener('click', function(e) {
-                    mobileMenu.classList.remove('open');
-                    document.querySelector('#mobileToggle i').className = 'fas fa-bars';
+                    setMobileMenuOpen(false);
                 });
             });
 

@@ -126,7 +126,7 @@ class BookingListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Booking
         fields = [
-            'id', 'customer_name', 'room_number', 'checkin', 'checkout',
+            'id', 'reference', 'customer_name', 'room_number', 'checkin', 'checkout',
             'status', 'total_price', 'guest_count', 'created_at'
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']

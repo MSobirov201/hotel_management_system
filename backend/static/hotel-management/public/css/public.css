@@ -70,6 +70,18 @@
     --ds-accent-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
 }
 
+/* backdrop-filter qo'llab-quvvatlamaydigan brauzerlar uchun fallback:
+   shaffof "glass" fon o'rniga to'qroq, o'qilishi oson fon ishlatiladi.
+   Bu blok tegishli tema bloklaridan KEYIN kelishi kerak (cascade tartibi). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --ds-glass-bg: #10131f;
+    }
+    [data-theme="light"] {
+        --ds-glass-bg: #ffffff;
+    }
+}
+
 /* ============================================================
    RESET & BASE
    ============================================================ */

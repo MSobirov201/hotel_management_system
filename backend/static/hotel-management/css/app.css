@@ -248,8 +248,8 @@ input:-webkit-autofill:active {
     background: var(--glass-fill-hover);
     box-shadow: var(--glass-shadow-hover);
     transform: translateY(-6px) scale(1.008);
-    backdrop-filter: blur(calc(var(--backdrop-blur-desktop)+4px)) saturate(170%);
-    -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-desktop)+4px)) saturate(170%);
+    backdrop-filter: blur(calc(var(--backdrop-blur-desktop) + 4px)) saturate(170%);
+    -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-desktop) + 4px)) saturate(170%);
     transition-duration: 1.2s;
 }
 
@@ -257,9 +257,22 @@ input:-webkit-autofill:active {
     background: rgba(255, 255, 255, 0.92);
     box-shadow: 0 12px 40px rgba(79, 70, 229, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
     transform: translateY(-4px) scale(1.005);
-    backdrop-filter: blur(calc(var(--backdrop-blur-desktop)+4px)) saturate(170%);
-    -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-desktop)+4px)) saturate(170%);
+    backdrop-filter: blur(calc(var(--backdrop-blur-desktop) + 4px)) saturate(170%);
+    -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-desktop) + 4px)) saturate(170%);
     transition-duration: 1.2s;
+}
+
+/* backdrop-filter qo'llab-quvvatlamaydigan brauzerlar uchun fallback:
+   shaffof "glass" fon o'rniga to'qroq, o'qilishi oson fon ishlatiladi. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-theme="dark"] .glass-card,
+    [data-theme="dark"] .modal-content.glass {
+        background: #131b2e;
+    }
+    [data-theme="light"] .glass-card,
+    [data-theme="light"] .modal-content.glass {
+        background: #ffffff;
+    }
 }
 
 @media (max-width: 768px) {
@@ -272,8 +285,8 @@ input:-webkit-autofill:active {
 
     [data-theme="dark"] .glass-card:hover,
     [data-theme="light"] .glass-card:hover {
-        backdrop-filter: blur(calc(var(--backdrop-blur-mobile)+4px)) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-mobile)+4px)) saturate(160%) !important;
+        backdrop-filter: blur(calc(var(--backdrop-blur-mobile) + 4px)) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-mobile) + 4px)) saturate(160%) !important;
         transform: translateY(-3px) scale(1.01);
         transition-duration: 0.8s;
     }
@@ -1275,6 +1288,11 @@ input:-webkit-autofill:active {
 
 .sidebar-overlay.active {
     display: block;
+}
+
+/* Mobil chizma ochiq bo'lganda orqa fon aylanishini bloklaydi */
+body.sidebar-scroll-lock {
+    overflow: hidden;
 }
 
 @keyframes fadeIn {
@@ -2379,10 +2397,9 @@ input:-webkit-autofill:active {
         font-size: 0.85rem;
         gap: 0.5rem;
         flex-wrap: wrap;
-    }
-
-    .table.table-to-cards tbody td:last-child {
-        border-bottom: none;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        text-align: right;
     }
 
     .table.table-to-cards tbody td::before {
@@ -2393,6 +2410,19 @@ input:-webkit-autofill:active {
         text-transform: uppercase;
         letter-spacing: 0.3px;
         flex-shrink: 0;
+        text-align: left;
+    }
+
+    .table.table-to-cards tbody td > * {
+        min-width: 0;
+    }
+
+    .table.table-to-cards tbody td:last-child {
+        border-bottom: none;
+    }
+
+    .table.table-to-cards tbody td .actions-cell {
+        justify-content: flex-end;
     }
 
     .table.table-to-cards tbody td .btn-glass-sm {
@@ -3010,8 +3040,8 @@ input:-webkit-autofill:active {
         width: calc(100% - 24px);
         max-width: 380px;
         background: rgba(20, 20, 35, 0.72);
-        backdrop-filter: blur(calc(var(--backdrop-blur-mobile)+4px)) saturate(200%) brightness(1.08);
-        -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-mobile)+4px)) saturate(200%) brightness(1.08);
+        backdrop-filter: blur(calc(var(--backdrop-blur-mobile) + 4px)) saturate(200%) brightness(1.08);
+        -webkit-backdrop-filter: blur(calc(var(--backdrop-blur-mobile) + 4px)) saturate(200%) brightness(1.08);
         border-radius: 26px;
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         border-left: 1px solid rgba(255, 255, 255, 0.10);
@@ -4208,49 +4238,6 @@ xs v==}
 /* Booking/room empty state */
 #roomsEmpty, .rooms-empty, .empty-state { text-align: center; }
 #roomsEmpty .btn, .rooms-empty .btn { margin-left: auto; margin-right: auto; }
-
-
-
-
-
-.actions-cell {
-    display: inline-flex; flex-wrap: wrap; gap: 4px;
-    justify-content: flex-end; align-items: center;
-}
-.actions-cell .btn-glass-sm {
-    min-width: 34px; justify-content: center; padding: 0.2rem 0.55rem;
-}
-@media (max-width: 576px) {
-    .actions-cell { justify-content: flex-start; }
-}
-
-
-
-
-
-
-
-/* Profile va Settings — ekran bo'ylab yoyish */
-#page-profile,
-#page-settings {
-    max-width: 100% !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-#page-profile .glass-card,
-#page-settings .glass-card {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-}
-#profileForm .form-control,
-#profileForm .form-select,
-#profilePassword,
-#settingsForm .form-control,
-#settingsForm .form-select {
-    max-width: 100% !important;
-}
 
 
 

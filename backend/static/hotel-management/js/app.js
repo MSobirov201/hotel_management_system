@@ -953,9 +953,6 @@ var AppState = {
             }
             var settings = JSON.parse(localStorage.getItem('hms_settings')) || {};
             this.data.currency = settings.currency || 'USD';
-            if (!localStorage.getItem('hms_password_hash')) {
-                localStorage.setItem('hms_password_hash', Auth.hashPassword('admin123'));
-            }
 
             var now = Date.now();
             var ninetyDays = 90 * 24 * 60 * 60 * 1000;
@@ -991,6 +988,7 @@ var AppState = {
             time: Date.now(),
             read: false
         };
+        this.data.notifications.unshift(notif);
         if (this.data.notifications.length > 200) this.data.notifications = this.data.notifications.slice(0, 200);
         this.save();
         return notif;
@@ -1219,12 +1217,7 @@ var App = {
         var appEl = document.getElementById('app');
         var sessionLoggedIn = sessionStorage.getItem('hms_session_login') === 'true';
 
-        // Reset/clear tugmalar
-        document.getElementById('resetPasswordBtn').addEventListener('click', function (e) {
-            e.preventDefault();            if (confirm('Parolni default holatga (admin123) qaytarishni tasdiqlaysizmi?')) {
-                Auth.resetPassword();
-            }
-        });
+        // Clear tugma
         document.getElementById('clearStorageBtn').addEventListener('click', function (e) {
             e.preventDefault();
             if (confirm('Barcha lokal ma\'lumotlar tozalanadi. Davom etasizmi?')) {
@@ -1271,7 +1264,6 @@ var App = {
                     self.updateNotifications();
                     self.startDataSyncPoll();
                     setTimeout(function () { Toast.info('HMS ga xush kelibsiz'); }, 500);
-                    self.startDataSyncPoll();
                 })
                 .catch(function (error) {
                     if (error && error.status === 401) {
@@ -1330,9 +1322,13 @@ var App = {
         }, 30000);  // 30 sekundda bir marta
 
         // Qo'shimcha: sahifa fokusga qaytganda darhol yangilash
-        window.addEventListener('focus', function () {
-            if (!document.hidden) self.refreshAllData();
-        });
+        // (faqat bir marta ulanadi — takroriy chaqiruvlar listenerni ko'paytirmasin)
+        if (!this._focusSyncBound) {
+            this._focusSyncBound = true;
+            window.addEventListener('focus', function () {
+                if (!document.hidden) self.refreshAllData();
+            });
+        }
     },
 
     refreshAllData: async function () {
@@ -1387,7 +1383,44 @@ var App = {
     hydrateBookings: async function () {
         const bookings = await bookingService.getBookings(1);
         AppState.data.bookings = bookings;
+        this.detectNewPublicBookings(bookings);
         return bookings;
+    },
+
+    // Onlayn (public sayt) orqali kelgan yangi bronlarni aniqlab, admin
+    // uchun 'public_booking' turidagi bildirishnoma yaratadi. `reference`
+    // maydoni faqat public bookinglarda o'rnatiladi (backend kontrakti),
+    // shuning uchun u haqiqiy ajratuvchi belgi sifatida ishlatiladi.
+    // Ro'yxat har doim -created_at bo'yicha saralangan, shuning uchun
+    // yangi bronlar 1-sahifada bo'ladi.
+    detectNewPublicBookings: function (bookings) {
+        try {
+            var STORAGE_KEY = 'hms_seen_public_bookings';
+            var INIT_KEY = 'hms_seen_public_bookings_initialized';
+            var seen = [];
+            try { seen = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { seen = []; }
+            var seenSet = {};
+            seen.forEach(function (id) { seenSet[id] = true; });
+            var isFirstRun = !localStorage.getItem(INIT_KEY);
+            var updatedSeen = seen.slice();
+
+            (bookings || []).forEach(function (b) {
+                if (!b || !b.reference || !b.id) return;
+                if (seenSet[b.id]) return;
+                updatedSeen.push(b.id);
+                if (!isFirstRun && b.status === 'pending') {
+                    var msg = 'Yangi onlayn bron: ' + b.reference +
+                        (b.room_number ? ' — xona ' + b.room_number : '') +
+                        (b.customer_name ? ' (' + b.customer_name + ')' : '');
+                    App.addNotification(msg, 'info', 'public_booking');
+                }
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSeen.slice(-500)));
+            localStorage.setItem(INIT_KEY, '1');
+        } catch (e) {
+            console.warn('detectNewPublicBookings xato:', e);
+        }
     },
 
     hydratePayments: async function () {
@@ -1483,6 +1516,21 @@ var App = {
             App.closeSidebar();
         });
 
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar && sidebar.classList.contains('open')) {
+                App.closeSidebar();
+                document.getElementById('sidebarToggle').focus();
+                return;
+            }
+            var notifDropdown = document.getElementById('notifDropdown');
+            if (notifDropdown && notifDropdown.classList.contains('open')) {
+                App.closeNotifDropdown();
+                document.getElementById('notifBell').focus();
+            }
+        });
+
         document.getElementById('notifBell').addEventListener('click', function (e) {
             e.stopPropagation();
             var dropdown = document.getElementById('notifDropdown');
@@ -1557,16 +1605,18 @@ var App = {
 
     toggleSidebar: function () {
         var sidebar = document.getElementById('sidebar');
-        var overlay = document.getElementById('sidebarOverlay');
-        var toggleBtn = document.getElementById('sidebarToggle');
         var isOpen = sidebar.classList.contains('open');
 
         if (isOpen) {
             this.closeSidebar();
         } else {
+            var overlay = document.getElementById('sidebarOverlay');
+            var toggleBtn = document.getElementById('sidebarToggle');
             sidebar.classList.add('open');
             overlay.classList.add('active');
             toggleBtn.classList.add('open');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            document.body.classList.add('sidebar-scroll-lock');
             var icon = toggleBtn.querySelector('i');
             if (icon) {
                 icon.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
@@ -1588,6 +1638,8 @@ var App = {
         sidebar.classList.remove('open');
         overlay.classList.remove('active');
         toggleBtn.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('sidebar-scroll-lock');
         var icon = toggleBtn.querySelector('i');
         if (icon) {
             icon.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
